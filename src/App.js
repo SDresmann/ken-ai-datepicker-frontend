@@ -355,23 +355,12 @@ function App() {
   const isAllowedSecondClassDate = (date) => {
     if (isBeforeEarliestBookableDate(date)) return false;
     if (isAfterLatestBookableDate(date)) return false;
-    if (date.getDay() !== 3) return false;
+    if (date.getDay() !== 4) return false;
 
     const tuesday = getSelectedTuesday();
     if (!tuesday) return false;
 
     return startOfDay(date) > tuesday;
-  };
-
-  const isAllowedThirdClassDate = (date) => {
-    if (isBeforeEarliestBookableDate(date)) return false;
-    if (isAfterLatestBookableDate(date)) return false;
-    if (date.getDay() !== 4) return false;
-
-    const secondDate = form.choose_the_2nd_date_for_your_career_readiness_class_work;
-    if (!secondDate) return false;
-
-    return startOfDay(date) > startOfDay(secondDate);
   };
 
   const updateClassDate = (date) => {
@@ -384,16 +373,11 @@ function App() {
   };
 
   const updateSecondClassDate = (date) => {
-    setForm((current) => {
-      const thirdDate = current.choose_the_3rd_date_for_your_career_readiness_class_work;
-      const shouldClearThird = thirdDate && startOfDay(thirdDate) <= startOfDay(date);
-
-      return {
-        ...current,
-        choose_the_2nd_date_for_your_career_readiness_class_work: date,
-        choose_the_3rd_date_for_your_career_readiness_class_work: shouldClearThird ? null : thirdDate,
-      };
-    });
+    setForm((current) => ({
+      ...current,
+      choose_the_2nd_date_for_your_career_readiness_class_work: date,
+      choose_the_3rd_date_for_your_career_readiness_class_work: null,
+    }));
   };
 
   const needsAdditionalClassDates = () => {
@@ -511,22 +495,16 @@ function App() {
       }
 
       if (needsAdditionalClassDates()) {
-        if (!form.choose_the_2nd_date_for_your_career_readiness_class_work || !form.choose_the_3rd_date_for_your_career_readiness_class_work) {
-          alert('Please choose both additional workshop date options.');
+        if (!form.choose_the_2nd_date_for_your_career_readiness_class_work) {
+          alert('Please choose the Thursday workshop date.');
           return;
         }
 
         const tuesday = getSelectedTuesday();
         const secondDate = startOfDay(form.choose_the_2nd_date_for_your_career_readiness_class_work);
-        const thirdDate = startOfDay(form.choose_the_3rd_date_for_your_career_readiness_class_work);
 
         if (secondDate <= tuesday) {
-          alert('The 2nd workshop date must be a Wednesday after your Tuesday date.');
-          return;
-        }
-
-        if (thirdDate <= secondDate) {
-          alert('The 3rd workshop date must be a Thursday after your 2nd workshop date.');
+          alert('The Thursday workshop date must be after your Tuesday date.');
           return;
         }
       }
@@ -714,7 +692,7 @@ function App() {
             {showAdditionalClassDates && (
               <>
                 <label className="field">
-                  <span>Choose the 2nd Date for your Career Readiness Workshop:<sup>*</sup></span>
+                  <span>Choose the Thursday Date for your Career Readiness Workshop:<sup>*</sup></span>
                   <DatePicker
                     {...createDatePickerHandlers('workshop-second', updateSecondClassDate)}
                     selected={form.choose_the_2nd_date_for_your_career_readiness_class_work}
@@ -722,26 +700,6 @@ function App() {
                     popperPlacement={datePickerPopperPlacement}
                     shouldCloseOnSelect
                     filterDate={isAllowedSecondClassDate}
-                    dayClassName={getPastWorkshopDayClassName}
-                    className="form-control"
-                    placeholderText="MM - DD - YYYY"
-                    minDate={getEarliestBookableDate()}
-                    maxDate={getLatestBookableDate()}
-                    required
-                  />
-                </label>
-                <label className="field">
-                  <span>Choose the 3rd Date for your Career Readiness Workshop:<sup>*</sup></span>
-                  <DatePicker
-                    {...createDatePickerHandlers(
-                      'workshop-third',
-                      (date) => updateField('choose_the_3rd_date_for_your_career_readiness_class_work', date)
-                    )}
-                    selected={form.choose_the_3rd_date_for_your_career_readiness_class_work}
-                    dateFormat="MM-dd-yyyy"
-                    popperPlacement={datePickerPopperPlacement}
-                    shouldCloseOnSelect
-                    filterDate={isAllowedThirdClassDate}
                     dayClassName={getPastWorkshopDayClassName}
                     className="form-control"
                     placeholderText="MM - DD - YYYY"
