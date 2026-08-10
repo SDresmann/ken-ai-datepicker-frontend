@@ -25,8 +25,8 @@ const emptyForm = {
   date_of_birth: null,
   what_gender_do_you_identify_as_: '',
   what_is_your_racial_and_ethnic_identity_: '',
-  which_career_readiness_date_are_you_interested_in_attending_work: null,
-  choose_the_2nd_date_for_your_career_readiness_class_work: null,
+  class_date: null,
+  class_date_2: null,
   choose_the_3rd_date_for_your_career_readiness_class_work: null,
   are_you_still_finishing_high_school: '',
   whats_the_full_name_of_your_school: '',
@@ -174,9 +174,12 @@ async function submitHubSpotFormFromBrowser(payload) {
 }
 
 function buildFormPayload(formData, { formStatus } = {}) {
-  const workshopDate = formData.which_career_readiness_date_are_you_interested_in_attending_work;
+  const workshopDate = formData.class_date;
   const date = workshopDate && moment(workshopDate).isValid()
     ? moment(workshopDate).format('YYYY-MM-DD')
+    : '';
+  const secondDate = formData.class_date_2 && moment(formData.class_date_2).isValid()
+    ? moment(formData.class_date_2).format('YYYY-MM-DD')
     : '';
 
   return {
@@ -195,9 +198,8 @@ function buildFormPayload(formData, { formStatus } = {}) {
     what_is_your_racial_and_ethnic_identity_: formData.what_is_your_racial_and_ethnic_identity_,
     which_career_readiness_date_are_you_interested_in_attending_work: date,
     class_date: date,
-    choose_the_2nd_date_for_your_career_readiness_class_work: formData.choose_the_2nd_date_for_your_career_readiness_class_work
-      ? moment(formData.choose_the_2nd_date_for_your_career_readiness_class_work).format('YYYY-MM-DD')
-      : '',
+    class_date_2: secondDate,
+    choose_the_2nd_date_for_your_career_readiness_class_work: secondDate,
     choose_the_3rd_date_for_your_career_readiness_class_work: formData.choose_the_3rd_date_for_your_career_readiness_class_work
       ? moment(formData.choose_the_3rd_date_for_your_career_readiness_class_work).format('YYYY-MM-DD')
       : '',
@@ -309,7 +311,7 @@ function App() {
     }, 100);
 
     return () => window.clearTimeout(timer);
-  }, [step, form.which_career_readiness_date_are_you_interested_in_attending_work, form.choose_the_2nd_date_for_your_career_readiness_class_work, form.choose_the_3rd_date_for_your_career_readiness_class_work, openDatePicker, isSubmitted, hubspotError, isInIframe]);
+  }, [step, form.class_date, form.class_date_2, form.choose_the_3rd_date_for_your_career_readiness_class_work, openDatePicker, isSubmitted, hubspotError, isInIframe]);
 
   const updateField = (name, value) => {
     setForm((current) => ({ ...current, [name]: value }));
@@ -339,7 +341,7 @@ function App() {
   };
 
   const getSelectedTuesday = () => {
-    const primary = form.which_career_readiness_date_are_you_interested_in_attending_work;
+    const primary = form.class_date;
     if (!primary || primary.getDay() !== 2) return null;
     return startOfDay(primary);
   };
@@ -366,8 +368,8 @@ function App() {
   const updateClassDate = (date) => {
     setForm((current) => ({
       ...current,
-      which_career_readiness_date_are_you_interested_in_attending_work: date,
-      choose_the_2nd_date_for_your_career_readiness_class_work: null,
+      class_date: date,
+      class_date_2: null,
       choose_the_3rd_date_for_your_career_readiness_class_work: null,
     }));
   };
@@ -375,13 +377,13 @@ function App() {
   const updateSecondClassDate = (date) => {
     setForm((current) => ({
       ...current,
-      choose_the_2nd_date_for_your_career_readiness_class_work: date,
+      class_date_2: date,
       choose_the_3rd_date_for_your_career_readiness_class_work: null,
     }));
   };
 
   const needsAdditionalClassDates = () => {
-    const selectedDate = form.which_career_readiness_date_are_you_interested_in_attending_work;
+    const selectedDate = form.class_date;
     if (!selectedDate) return false;
 
     return selectedDate.getDay() === 2 && !isAfterCurrentWeek(selectedDate);
@@ -430,7 +432,7 @@ function App() {
   const syncToHubSpot = async () => {
     const payload = buildFormPayload(form, { formStatus: 'Partial' });
 
-    if (!payload.email || !payload.which_career_readiness_date_are_you_interested_in_attending_work) {
+    if (!payload.email || !payload.class_date) {
       throw new Error('Email and workshop date are required before syncing to HubSpot.');
     }
 
@@ -479,29 +481,29 @@ function App() {
     if (!validateCurrentStep()) return;
 
     if (step === 1) {
-      if (!form.which_career_readiness_date_are_you_interested_in_attending_work) {
+      if (!form.class_date) {
         alert('Please choose a workshop date.');
         return;
       }
 
-      if (!moment(form.which_career_readiness_date_are_you_interested_in_attending_work).isValid()) {
+      if (!moment(form.class_date).isValid()) {
         alert('Please choose a valid workshop date (Tuesday or Thursday).');
         return;
       }
 
-      if (!isAllowedDate(form.which_career_readiness_date_are_you_interested_in_attending_work)) {
+      if (!isAllowedDate(form.class_date)) {
         alert('The first workshop date must be a Tuesday or Thursday.');
         return;
       }
 
       if (needsAdditionalClassDates()) {
-        if (!form.choose_the_2nd_date_for_your_career_readiness_class_work) {
+        if (!form.class_date_2) {
           alert('Please choose the Thursday workshop date.');
           return;
         }
 
         const tuesday = getSelectedTuesday();
-        const secondDate = startOfDay(form.choose_the_2nd_date_for_your_career_readiness_class_work);
+        const secondDate = startOfDay(form.class_date_2);
 
         if (secondDate <= tuesday) {
           alert('The Thursday workshop date must be after your Tuesday date.');
@@ -539,7 +541,7 @@ function App() {
 
     if (!validateCurrentStep()) return;
 
-    if (!form.which_career_readiness_date_are_you_interested_in_attending_work) {
+    if (!form.class_date) {
       alert('Please choose a workshop date.');
       setStep(1);
       return;
@@ -675,7 +677,7 @@ function App() {
               <span>Which Career Readiness Date Are You Interested in Attending?<sup>*</sup></span>
               <DatePicker
                 {...createDatePickerHandlers('workshop-primary', updateClassDate)}
-                selected={form.which_career_readiness_date_are_you_interested_in_attending_work}
+                selected={form.class_date}
                 dateFormat="MM-dd-yyyy"
                 popperPlacement={datePickerPopperPlacement}
                 shouldCloseOnSelect
@@ -695,7 +697,7 @@ function App() {
                   <span>Choose the Thursday Date for your Career Readiness Workshop:<sup>*</sup></span>
                   <DatePicker
                     {...createDatePickerHandlers('workshop-second', updateSecondClassDate)}
-                    selected={form.choose_the_2nd_date_for_your_career_readiness_class_work}
+                    selected={form.class_date_2}
                     dateFormat="MM-dd-yyyy"
                     popperPlacement={datePickerPopperPlacement}
                     shouldCloseOnSelect
