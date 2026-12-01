@@ -351,7 +351,7 @@ function App() {
     if (isAfterLatestBookableDate(date)) return false;
 
     const day = date.getDay();
-    return day === 2 || day === 4;
+    return day === 2 || day === 3 || day === 4;
   };
 
   const isAllowedSecondClassDate = (date) => {
@@ -487,12 +487,12 @@ function App() {
       }
 
       if (!moment(form.class_date).isValid()) {
-        alert('Please choose a valid workshop date (Tuesday or Thursday).');
+        alert('Please choose a valid workshop date (Tuesday, Wednesday, or Thursday).');
         return;
       }
 
       if (!isAllowedDate(form.class_date)) {
-        alert('The first workshop date must be a Tuesday or Thursday.');
+        alert('The first workshop date must be a Tuesday, Wednesday, or Thursday.');
         return;
       }
 
@@ -689,7 +689,7 @@ function App() {
                 maxDate={getLatestBookableDate()}
                 required
               />
-              <small>Tuesday and Thursday workshops are from 4:00 pm - 6:00 pm cst. See below for more details.</small>
+              <small>Tuesday, Wednesday, and Thursday workshops are from 4:00 pm - 6:00 pm cst. See below for more details.</small>
             </label>
             {showAdditionalClassDates && (
               <>
